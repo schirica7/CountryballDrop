@@ -7,9 +7,9 @@
 import UIKit
 import SpriteKit
 
-class WelcomeScene: SKScene {
+class WelcomeScene: GameScreen {
 
-    var buttonPresses = 0
+    private var isStartingGame = false
     
     var playButton = SKSpriteNode()
     var backgroundMusic = SKAudioNode()
@@ -122,29 +122,26 @@ class WelcomeScene: SKScene {
     }
     
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard isActive else { return }
         if let touch = touches.first {
             let location = touch.location(in: self)
             let objects = nodes(at: location)
             
-            if objects.contains(playButton) && buttonPresses == 0 {
-                buttonPresses += 1
+            if objects.contains(playButton) && !isStartingGame {
+                isStartingGame = true
                 playButton.alpha = 0.5
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                    [unowned self] in
-                    self.playButton.alpha = 1
-                }
-                
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                    [unowned self] in
-                    
+                playButton.run(.sequence([.wait(forDuration: 0.15), .fadeAlpha(to: 1, duration: 0)]))
+                run(after: 1.0) { [weak self] in
+                    guard let self, self.isActive else { return }
                     let scene = SKScene(fileNamed: "GameScene") as! GameScene
-                    scene.muted = muted
-                    scene.showNames = showNames
-                    scene.playSoundEffects = playSoundEffects
+                    scene.muted = self.muted
+                    scene.showNames = self.showNames
+                    scene.playSoundEffects = self.playSoundEffects
                     
                     let transition = SKTransition.crossFade(withDuration: 2)
-                    self.view?.presentScene(scene, transition: transition)
+                    self.leave(for: scene, transition: transition)
                 }
+                return
             }
             
             if objects.contains (muteButton) {

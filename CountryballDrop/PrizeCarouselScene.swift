@@ -6,7 +6,7 @@
 import SpriteKit
 import UIKit
 
-class PrizeCarouselScene: SKScene {
+class PrizeCarouselScene: GameScreen {
 
     var muted = false
     var showNames = false
@@ -61,21 +61,23 @@ class PrizeCarouselScene: SKScene {
         let prize = pool.randomElement()!
         feedbackGen.prepare()
 
-        run(buildCarouselSpin(prize: prize, slot: slot), completion: {
+        run(buildCarouselSpin(prize: prize, slot: slot), completion: { [weak self] in
+            guard let self, self.isActive else { return }
             UnlockedCountryballsStore.unlock(prize)
             let title = UnlockedCountryballsStore.displayTitle(for: prize)
             self.subtitleLabel.text = "You won: \(title)!"
             if self.playSoundEffects {
                 self.feedbackGen.notificationOccurred(.success)
             }
-            self.run(SKAction.wait(forDuration: 1.45)) {
+            self.run(after: 1.45) { [weak self] in
+                guard let self, self.isActive else { return }
                 let end = SKScene(fileNamed: "EndScene") as! EndScene
                 end.win = true
                 end.muted = self.muted
                 end.showNames = self.showNames
                 end.playSoundEffects = self.playSoundEffects
                 let transition = SKTransition.fade(withDuration: 0.8)
-                self.view?.presentScene(end, transition: transition)
+                self.leave(for: end, transition: transition)
             }
         })
     }

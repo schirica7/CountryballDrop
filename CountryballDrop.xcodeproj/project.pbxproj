@@ -31,6 +31,7 @@
 		CA9EE82929E876CA00F91B89 /* kazooMusic.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CA9EE82829E876CA00F91B89 /* kazooMusic.mp3 */; };
 		C9BD210129EA000100009011 /* UnlockedCountryballsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9BD200129EA000100009001 /* UnlockedCountryballsStore.swift */; };
 		C9BD210229EA000100009021 /* PrizeCarouselScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9BD200229EA000100009002 /* PrizeCarouselScene.swift */; };
+		2D22F3BE23D741FCA8A82062 /* GameScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16D16EC1B9CE42388558C5CB /* GameScreen.swift */; };
 		C9BD210329EA000100009031 /* CountryballCollectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9BD200329EA000100009003 /* CountryballCollectionViewController.swift */; };
 		C9BD320129EA00010001A011 /* CountryballFacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9BD310129EA00010001A001 /* CountryballFacts.swift */; };
 		C9BD320229EA00010001A021 /* CountryballFactDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9BD310229EA00010001A002 /* CountryballFactDetailViewController.swift */; };
@@ -65,6 +66,7 @@
 		CA9EE82829E876CA00F91B89 /* kazooMusic.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = kazooMusic.mp3; sourceTree = "<group>"; };
 		C9BD200129EA000100009001 /* UnlockedCountryballsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlockedCountryballsStore.swift; sourceTree = "<group>"; };
 		C9BD200229EA000100009002 /* PrizeCarouselScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrizeCarouselScene.swift; sourceTree = "<group>"; };
+		16D16EC1B9CE42388558C5CB /* GameScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScreen.swift; sourceTree = "<group>"; };
 		C9BD200329EA000100009003 /* CountryballCollectionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryballCollectionViewController.swift; sourceTree = "<group>"; };
 		C9BD310129EA00010001A001 /* CountryballFacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryballFacts.swift; sourceTree = "<group>"; };
 		C9BD310229EA00010001A002 /* CountryballFactDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryballFactDetailViewController.swift; sourceTree = "<group>"; };
@@ -116,6 +118,7 @@
 				C9BD310229EA00010001A002 /* CountryballFactDetailViewController.swift */,
 				1497EDD229C0F01F008F78DC /* GameScene.sks */,
 				1497EDD629C0F01F008F78DC /* GameScene.swift */,
+				16D16EC1B9CE42388558C5CB /* GameScreen.swift */,
 				147B0A3729E7261B00C62ECF /* EndScene.sks */,
 				147B0A3529E7260700C62ECF /* EndScene.swift */,
 				149089C129CE0C8300D64012 /* Countryball.swift */,
@@ -279,6 +282,7 @@
 			files = (
 				4BC946CD29F9C6420099B55B /* LogoScene.swift in Sources */,
 				1497EDD729C0F01F008F78DC /* GameScene.swift in Sources */,
+				2D22F3BE23D741FCA8A82062 /* GameScreen.swift in Sources */,
 				1497EDD929C0F01F008F78DC /* GameViewController.swift in Sources */,
 				1497EDD129C0F01F008F78DC /* AppDelegate.swift in Sources */,
 				CA43227729E9CB4600B178E1 /* WelcomeScene.swift in Sources */,

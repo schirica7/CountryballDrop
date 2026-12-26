@@ -9,7 +9,7 @@ import SpriteKit
 import GameplayKit
 import GoogleMobileAds
 
-class GameScene: SKScene, SKPhysicsContactDelegate {
+class GameScene: GameScreen, SKPhysicsContactDelegate {
     // Variables
     private var label = SKLabelNode()
     var timerLabel = SKLabelNode(text: "Time: 0:00")
@@ -57,10 +57,6 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     let feedbackGen = UINotificationFeedbackGenerator()
     
     var resetButton = SKSpriteNode()
-    
-    func count() {
-        counter += 1
-    }
     
     override func didMove(to view: SKView) {
         //Setting up the map
@@ -165,7 +161,11 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         self.timerLabel.fontSize = 20
         self.addChild(timerLabel)
         
-        run(SKAction.repeatForever(SKAction.sequence([SKAction.run(count), SKAction.wait(forDuration: 1)])))
+        let tick = SKAction.run { [weak self] in
+            guard let self, self.isActive else { return }
+            self.counter += 1
+        }
+        run(.repeatForever(.sequence([tick, .wait(forDuration: 1)])))
         
         if let vc = self.view?.window?.rootViewController {
             let gameVC = vc as! GameViewController
@@ -177,6 +177,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     }
     
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard isActive, !isPaused else { return }
         muteButton.isHidden = false
         muteSoundEffectsButton.isHidden = false
         nameButton.isHidden = false
@@ -229,12 +230,14 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
             // Touching Reset Button
             //Reset button removes all balls, starts music back at the beginning, and carries over settings from previous game
             if objects.contains (resetButton) {
-                //TODO: Pause timer when alert controller is showing, restart if hit no
+                guard let controller = view?.window?.rootViewController,
+                      controller.presentedViewController == nil else { return }
+                isPaused = true
                 let ac = UIAlertController(title: "Reset Game", message: "Are you sure you want to reset your game?", preferredStyle: .alert)
-                ac.addAction(UIAlertAction(title: "Yes", style: .default, handler: resetGame))
-                ac.addAction(UIAlertAction(title: "No", style: .default, handler: nil))
-                ac.addAction(UIAlertAction(title: "Menu", style: .default, handler: mainMenu))
-                view?.window?.rootViewController?.present(ac, animated: true)
+                ac.addAction(UIAlertAction(title: "Yes", style: .default) { [weak self] _ in self?.resetGame() })
+                ac.addAction(UIAlertAction(title: "No", style: .cancel) { [weak self] _ in self?.isPaused = false })
+                ac.addAction(UIAlertAction(title: "Menu", style: .default) { [weak self] _ in self?.mainMenu() })
+                controller.present(ac, animated: true)
                 return
             }
         }
@@ -242,6 +245,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     }
     
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard isActive, !isPaused else { return }
         muteButton.isHidden = false
         muteSoundEffectsButton.isHidden = false
         nameButton.isHidden = false
@@ -301,6 +305,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     }
     
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard isActive, !isPaused else { return }
         
         if let touch = touches.first {
             let location = touch.location(in: self)
@@ -335,6 +340,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     }
     
     func didBegin(_ contact: SKPhysicsContact) {
+        guard isActive, !isPaused else { return }
         //MARK: Collisions
         if contact.bodyA.node?.name == "ball" && (contact.bodyB.node?.name == "bottom" || contact.bodyB.node?.name == "ball") {
             
@@ -420,6 +426,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     }
     
     override func update(_ currentTime: TimeInterval) {
+        guard isActive, !isPaused else { return }
         for (_, node) in self.children.enumerated() {
             if node.name == "ball" {
                 
@@ -432,12 +439,8 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
                             }
                         } else {
                             if cBall.dropped {
-                                let scene = SKScene(fileNamed: "EndScene")! as! EndScene
-                                scene.playSoundEffects = playSoundEffects
-                                scene.muted = muted
-                                scene.showNames = showNames
-                                let transition = SKTransition.crossFade(withDuration: 1)
-                                self.view?.presentScene(scene, transition: transition)
+                                showLoss()
+                                return
                             }
                         }
                     }
@@ -472,10 +475,10 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
                                 destroyBall(ball: cb!)
                                 destroyBall(ball: cb2)
                                 
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                                    [unowned self] in
-                                    
-                                    combineCB(cb1: cb!, cb2: cb2, at: CGPoint(x: newX, y: newY))
+                                let ballName = cb2.ballName
+                                let position = CGPoint(x: newX, y: newY)
+                                run(after: 0.05) { [weak self] in
+                                    self?.combineBall(named: ballName, at: position)
                                 }
                             }
                         }
@@ -497,78 +500,65 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         }
     }
     
-    func combineCB(cb1: Countryball, cb2: Countryball, at position: CGPoint) {
-        var newCBName = ""
-        
-        for (index, name) in names.enumerated() {
-            if name == cb1.ballName && name == cb2.ballName {
-                newCBName = names[index + 1]
-                
-                let newBall = Countryball()
-                newBall.spawn(at: position, named: newCBName)
-                newBall.ballNode!.physicsBody!.isDynamic = true
-                addChild(newBall.ballNode!)
-                balls.append(newBall)
-                newBall.ballNode!.name = "ball"
-                
-                let velocity = CGVector(dx: newBall.ballNode!.physicsBody!.mass * 1.5 * CGFloat(leftOrRight()), dy: newBall.ballNode!.physicsBody!.mass * 1.5)
-                newBall.ballNode!.run(SKAction.applyForce(velocity, duration: 1))
-                
-                if showNames && !newBall.nameShown {
-                    showName(cb: newBall)
-                    newBall.nameShown = true
-                }
-                
-                if playSoundEffects && !newBall.hapticsActivated {
-                    feedbackGen.notificationOccurred(.success)
-                    newBall.hapticsActivated = true
-                }
-                
-                //MARK: Emitter node
-                if let fireParticles = SKEmitterNode(fileNamed: "Spark") {
-                    fireParticles.position = newBall.ballNode!.position
-                    fireParticles.name = "fireParticles"
-                    addChild(fireParticles)
-                    
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        [unowned self] in
-                        fireParticles.removeFromParent()
-                    }
-                }
-                
-                newBall.dropped = true
-                
-                if let ballNode = newBall.ballNode {
-                    if newCBName == "world" && (ballNode.position.y + newBall.ballSize/2 < max.position.y - 2.5) {
-                        let mutedNow = muted
-                        let showNow = showNames
-                        let sfxNow = playSoundEffects
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
-                            guard let self = self, let view = self.view else { return }
-                            let carousel = PrizeCarouselScene(size: view.bounds.size)
-                            carousel.scaleMode = .resizeFill
-                            carousel.muted = mutedNow
-                            carousel.showNames = showNow
-                            carousel.playSoundEffects = sfxNow
-                            let transition = SKTransition.crossFade(withDuration: 0.6)
-                            view.presentScene(carousel, transition: transition)
-                        }
-                    } else if ballNode.position.y + newBall.ballSize/2 >= max.position.y - 2.5 {
-                        let scene = SKScene(fileNamed: "EndScene")! as! EndScene
-                        scene.win = false
-                        scene.muted = muted
-                        scene.showNames = showNames
-                        scene.playSoundEffects = playSoundEffects
-                        let transition = SKTransition.crossFade(withDuration: 1)
-                        self.view?.presentScene(scene, transition: transition)
-                    }
-                }
-                
-                break
+    private func combineBall(named ballName: String, at position: CGPoint) {
+        guard isActive, let index = names.firstIndex(of: ballName), index + 1 < names.count else { return }
+
+        let newName = names[index + 1]
+        let newBall = Countryball()
+        newBall.spawn(at: position, named: newName)
+        let ballNode = newBall.ballNode!
+        ballNode.physicsBody!.isDynamic = true
+        ballNode.name = "ball"
+        addChild(ballNode)
+        balls.append(newBall)
+
+        let mass = ballNode.physicsBody!.mass
+        let velocity = CGVector(dx: mass * 1.5 * CGFloat(leftOrRight()), dy: mass * 1.5)
+        ballNode.run(.applyForce(velocity, duration: 1))
+
+        if showNames {
+            showName(cb: newBall)
+            newBall.nameShown = true
+        }
+        if playSoundEffects {
+            feedbackGen.notificationOccurred(.success)
+            newBall.hapticsActivated = true
+        }
+
+        if let fireParticles = SKEmitterNode(fileNamed: "Spark") {
+            fireParticles.position = ballNode.position
+            fireParticles.name = "fireParticles"
+            addChild(fireParticles)
+            fireParticles.run(.sequence([.wait(forDuration: 0.5), .removeFromParent()]))
+        }
+
+        newBall.dropped = true
+        if ballNode.position.y + newBall.ballSize / 2 >= max.position.y - 2.5 {
+            showLoss()
+        } else if newName == "world" {
+            let muted = muted
+            let showNames = showNames
+            let playSoundEffects = playSoundEffects
+            run(after: 2.0) { [weak self] in
+                guard let self, self.isActive, let view = self.view else { return }
+                let carousel = PrizeCarouselScene(size: view.bounds.size)
+                carousel.scaleMode = .resizeFill
+                carousel.muted = muted
+                carousel.showNames = showNames
+                carousel.playSoundEffects = playSoundEffects
+                self.leave(for: carousel, transition: .crossFade(withDuration: 0.6))
             }
         }
     }
-    
+
+    private func showLoss() {
+        let scene = SKScene(fileNamed: "EndScene") as! EndScene
+        scene.muted = muted
+        scene.showNames = showNames
+        scene.playSoundEffects = playSoundEffects
+        leave(for: scene, transition: .crossFade(withDuration: 1))
+    }
+
     func showName(cb: Countryball) {
         var cbName = ""
         
@@ -580,28 +570,24 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
             cbName = cb.ballName.capitalized
         }
         
-        var name: SKLabelNode? = SKLabelNode(fontNamed: "American Typewriter")
-        name!.text = cbName
+        let name = SKLabelNode(fontNamed: "American Typewriter")
+        name.text = cbName
         
         if let ballNode = cb.ballNode {
-            if ballNode.position.x < name!.frame.size.width/2 {
-                name!.position = CGPoint(x: name!.frame.size.width/2, y: ballNode.position.y + cb.ballSize*1.05)
-            } else if ballNode.position.x > self.size.width - name!.frame.size.width/2 {
-                name!.position = CGPoint(x: self.size.width - name!.frame.size.width/2, y: ballNode.position.y + cb.ballSize*1.05)
+            if ballNode.position.x < name.frame.size.width/2 {
+                name.position = CGPoint(x: name.frame.size.width/2, y: ballNode.position.y + cb.ballSize*1.05)
+            } else if ballNode.position.x > self.size.width - name.frame.size.width/2 {
+                name.position = CGPoint(x: self.size.width - name.frame.size.width/2, y: ballNode.position.y + cb.ballSize*1.05)
             } else {
-                name!.position = CGPoint(x: ballNode.position.x, y: ballNode.position.y + cb.ballSize*1.05)
+                name.position = CGPoint(x: ballNode.position.x, y: ballNode.position.y + cb.ballSize*1.05)
             }
         }
-        name!.zPosition = 5
-        addChild(name!)
+        name.zPosition = 5
+        addChild(name)
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            [unowned self] in
-            name!.removeFromParent()
-            name = nil
-        }
+        name.run(.sequence([.wait(forDuration: 0.2), .removeFromParent()]))
     }
-    
+
     func destroyBall(ball: Countryball) {
         //Remove countryballs from array
         for (index, ball1) in balls.enumerated() {
@@ -644,14 +630,12 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         node.physicsBody!.restitution = 0.005
         node.name = "ball"
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
-            [unowned self] in
-            self.spawnTopCB(at: CGPoint(x: self.size.width * 0.5, y: self.size.height * spawnHeight))
-            
+        run(after: 0.75) { [weak self] in
+            guard let self, self.isActive else { return }
+            self.spawnTopCB(at: CGPoint(x: self.size.width * 0.5, y: self.size.height * self.spawnHeight))
         }
-        return
     }
-    
+
     func leftOrRight() -> Int {
         let right = Bool.random()
         var direction = 0
@@ -676,53 +660,21 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         return nil
     }
     
-    @objc func resetGame(action: UIAlertAction!) {
-        counter = 0
-        minutes = 0
-        hours = 0
-        
-        timerLabel.text = "Time: 00:00:00"
-        
-        for node in self.children {
-            if node.name == "ball" || node.name == "ready" {
-                node.removeFromParent()
-            }
-        }
-        balls.removeAll()
-        
-        spawnTopCB(at: CGPoint(x: self.size.width/2, y: self.size.height * spawnHeight))
-        
-        if let musicLocation = Bundle.main.url(forResource: "menu sound", withExtension: ".mp3") {
-            backgroundMusic.run(SKAction.stop())
-            backgroundMusic.removeFromParent()
-            backgroundMusic = SKAudioNode(url: musicLocation)
-            backgroundMusic.autoplayLooped = true
-            addChild(backgroundMusic)
-            backgroundMusic.run(SKAction.play())
-
-            if muted {
-                muteButton.texture = SKTexture(imageNamed: "muteMusic")
-                backgroundMusic.run(SKAction.changeVolume(to: 0.0, duration: 0))
-            } else {
-                muteButton.texture = SKTexture(imageNamed: "unMuteMusic")
-                backgroundMusic.run(SKAction.changeVolume(to: 0.42, duration: 0))
-            }
-        }
-    }
-    
-    @objc func mainMenu(action: UIAlertAction!) {
-        for node in self.children {
-            if node.name == "ball" || node.name == "ready" {
-                node.removeFromParent()
-            }
-        }
-        balls.removeAll()
-        
-        let scene = SKScene(fileNamed: "WelcomeScene")! as! WelcomeScene
+    private func resetGame() {
+        guard isActive else { return }
+        let scene = SKScene(fileNamed: "GameScene") as! GameScene
         scene.muted = muted
         scene.showNames = showNames
         scene.playSoundEffects = playSoundEffects
-        let transition = SKTransition.crossFade(withDuration: 1)
-        self.view?.presentScene(scene, transition: transition)
+        leave(for: scene)
+    }
+
+    private func mainMenu() {
+        guard isActive else { return }
+        let scene = SKScene(fileNamed: "WelcomeScene") as! WelcomeScene
+        scene.muted = muted
+        scene.showNames = showNames
+        scene.playSoundEffects = playSoundEffects
+        leave(for: scene, transition: .crossFade(withDuration: 1))
     }
 }

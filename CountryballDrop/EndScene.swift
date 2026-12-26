@@ -8,7 +8,7 @@
 import UIKit
 import SpriteKit
 
-class EndScene: SKScene {
+class EndScene: GameScreen {
 
     var win = false
     var playSoundEffects = false
@@ -33,6 +33,7 @@ class EndScene: SKScene {
     }
     
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard isActive else { return }
         if let touch = touches.first {
             let location = touch.location(in: self)
             
@@ -44,7 +45,7 @@ class EndScene: SKScene {
                 scene.showNames = showNames
                 
                 let transition = SKTransition.crossFade(withDuration: 1)
-                self.view?.presentScene(scene, transition: transition)
+                leave(for: scene, transition: transition)
                 return
             }
             
@@ -56,7 +57,7 @@ class EndScene: SKScene {
                 scene.playSoundEffects = playSoundEffects
                 
                 let transition = SKTransition.crossFade(withDuration: 1)
-                self.view?.presentScene(scene, transition: transition)
+                leave(for: scene, transition: transition)
                 return
             }
         }
