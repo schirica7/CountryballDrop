@@ -82,7 +82,7 @@ class WelcomeScene: GameScreen {
         // Drawable children participate in `nodes(at:)`; parent SKNode does not.
         collectionFrame.name = "Collection"
         collectionContainer.addChild(collectionFrame)
-        let collectionLabel = SKLabelNode(fontNamed: "American Typewriter")
+        let collectionLabel = SKLabelNode(fontNamed: GameTypography.regularName)
         collectionLabel.text = "Collection"
         collectionLabel.fontSize = 22
         collectionLabel.fontColor = UIColor.darkGray

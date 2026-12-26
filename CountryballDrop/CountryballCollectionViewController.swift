@@ -29,13 +29,14 @@ final class CountryballCollectionViewController: UICollectionViewController {
         collectionView.backgroundColor = UIColor(red: 158/255, green: 217/255, blue: 218/255, alpha: 1)
         collectionView.register(BallCollectionCell.self, forCellWithReuseIdentifier: Self.cellReuse)
 
-        navigationItem.leftBarButtonItem = UIBarButtonItem(
+        let backButton = UIBarButtonItem(
             title: "Back",
             style: .plain,
             target: self,
             action: #selector(backToMenu)
         )
-        navigationController?.navigationBar.prefersLargeTitles = true
+        backButton.setTitleTextAttributes([.font: GameTypography.font(ofSize: 17)], for: .normal)
+        navigationItem.leftBarButtonItem = backButton
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -76,6 +77,7 @@ final class CountryballCollectionViewController: UICollectionViewController {
         guard let fact = CountryballFacts.info(for: id) else { return }
         let detail = CountryballFactDetailViewController(fact: fact)
         let sheetNav = UINavigationController(rootViewController: detail)
+        GameTypography.apply(to: sheetNav.navigationBar)
         sheetNav.modalPresentationStyle = .pageSheet
         if #available(iOS 15.0, *) {
             if let sheet = sheetNav.sheetPresentationController {
@@ -110,7 +112,7 @@ final class BallCollectionCell: UICollectionViewCell {
         imageView.layer.cornerRadius = 12
         imageView.translatesAutoresizingMaskIntoConstraints = false
 
-        caption.font = .systemFont(ofSize: 13, weight: .semibold)
+        caption.font = GameTypography.font(ofSize: 13, weight: .semibold)
         caption.textAlignment = .center
         caption.numberOfLines = 2
         caption.adjustsFontSizeToFitWidth = true

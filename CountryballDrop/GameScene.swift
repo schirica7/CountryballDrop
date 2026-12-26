@@ -159,7 +159,7 @@ class GameScene: GameScreen, SKPhysicsContactDelegate {
         resetButton.zPosition = 2
         addChild(resetButton)
         
-        timerLabel = SKLabelNode(fontNamed: "American Typewriter")
+        timerLabel = SKLabelNode(fontNamed: GameTypography.regularName)
         timerLabel.text = "Score: 0"
         timerLabel.horizontalAlignmentMode = .center
         timerLabel.position = CGPoint(x: self.size.width * 0.5, y: self.size.height * 0.923)
@@ -585,7 +585,7 @@ class GameScene: GameScreen, SKPhysicsContactDelegate {
             cbName = cb.ballName.capitalized
         }
         
-        let name = SKLabelNode(fontNamed: "American Typewriter")
+        let name = SKLabelNode(fontNamed: GameTypography.regularName)
         name.text = cbName
         
         if let ballNode = cb.ballNode {

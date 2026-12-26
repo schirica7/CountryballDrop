@@ -14,7 +14,7 @@ class PrizeCarouselScene: GameScreen {
 
     private let pool = UnlockedCountryballsStore.europeanIds
     private weak var carouselSprite: SKSpriteNode?
-    private var subtitleLabel = SKLabelNode(fontNamed: "American Typewriter")
+    private var subtitleLabel = SKLabelNode(fontNamed: GameTypography.regularName)
     private let feedbackGen = UINotificationFeedbackGenerator()
 
     private var backgroundMusic = SKAudioNode()

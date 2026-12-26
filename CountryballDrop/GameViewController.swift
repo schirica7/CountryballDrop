@@ -97,6 +97,7 @@ class GameViewController: UIViewController {
         let nav = UINavigationController(rootViewController: collection)
         nav.modalPresentationStyle = .fullScreen
         nav.navigationBar.prefersLargeTitles = true
+        GameTypography.apply(to: nav.navigationBar)
         present(nav, animated: true)
     }
 }

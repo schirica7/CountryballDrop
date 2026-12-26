@@ -79,13 +79,13 @@ class EndScene: GameScreen {
         playAgain = SKLabelNode(text: "Play Again?")
         playAgain.position = CGPoint(x: self.size.width/2, y: self.size.height*0.4)
         playAgain.fontSize = 50
-        playAgain.fontName = "American Typewriter"
+        playAgain.fontName = GameTypography.regularName
         addChild(playAgain)
         
         menu = SKLabelNode(text: "Main Menu")
         menu.position = CGPoint(x: self.size.width/2, y: self.size.height*0.3)
         menu.fontSize = 40
-        menu.fontName = "American Typewriter"
+        menu.fontName = GameTypography.regularName
         addChild(menu)
         
         if let musicSoundEffectsLocation = Bundle.main.url(forResource: "lose noise", withExtension: ".mp3") {

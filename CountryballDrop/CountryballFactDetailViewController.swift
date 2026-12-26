@@ -26,13 +26,13 @@ final class CountryballFactDetailViewController: UIViewController {
         view.backgroundColor = UIColor(red: 158/255, green: 217/255, blue: 218/255, alpha: 1)
         title = fact.displayTitle
 
-        if let nav = navigationController, nav.presentingViewController != nil, nav.viewControllers.first === self {
-            navigationItem.rightBarButtonItem = UIBarButtonItem(
-                barButtonSystemItem: .done,
-                target: self,
-                action: #selector(doneTapped)
-            )
-        }
+        let doneButton = UIBarButtonItem(
+            barButtonSystemItem: .done,
+            target: self,
+            action: #selector(doneTapped)
+        )
+        doneButton.setTitleTextAttributes([.font: GameTypography.font(ofSize: 17, weight: .semibold)], for: .normal)
+        navigationItem.rightBarButtonItem = doneButton
 
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.alwaysBounceVertical = true
@@ -77,12 +77,12 @@ final class CountryballFactDetailViewController: UIViewController {
     private func block(title: String, body: String) -> UIView {
         let titleLabel = UILabel()
         titleLabel.text = title
-        titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        titleLabel.font = GameTypography.font(ofSize: 13, weight: .semibold)
         titleLabel.textColor = UIColor(white: 0.35, alpha: 1)
 
         let bodyLabel = UILabel()
         bodyLabel.text = body
-        bodyLabel.font = .systemFont(ofSize: 17, weight: .regular)
+        bodyLabel.font = GameTypography.font(ofSize: 17)
         bodyLabel.textColor = UIColor(white: 0.12, alpha: 1)
         bodyLabel.numberOfLines = 0
 
