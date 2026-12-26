@@ -10,6 +10,11 @@ import GameplayKit
 import GoogleMobileAds
 
 class GameScene: GameScreen, SKPhysicsContactDelegate {
+    private static let settlingDuration: TimeInterval = 0.5
+    private static let settlingDistance: CGFloat = 2
+    private var previousUpdateTime: TimeInterval?
+    private var prizeReady = false
+
     // Variables
     private var label = SKLabelNode()
     var timerLabel = SKLabelNode(text: "Time: 0:00")
@@ -427,38 +432,51 @@ class GameScene: GameScreen, SKPhysicsContactDelegate {
     
     override func update(_ currentTime: TimeInterval) {
         guard isActive, !isPaused else { return }
-        for (_, node) in self.children.enumerated() {
-            if node.name == "ball" {
-                
-                if let cBall = getCountryball(node: node) {
-                    
-                    if let ballNode = cBall.ballNode {
-                        if ballNode.position.y + cBall.ballSize/2 < max.position.y - 2.5 {
-                            if !cBall.dropped {
-                                cBall.dropped = true
-                            }
-                        } else {
-                            if cBall.dropped {
-                                showLoss()
-                                return
-                            }
-                        }
-                    }
-                }
-                
-                if node.position.y >= warning.position.y && node.physicsBody!.velocity.dy >= 0  {
-                    if let cb = getCountryball(node: node) {
-                        if cb.dropped {
-                            if max.isHidden {
-                                max.isHidden = false
-                            }
-                        }
-                    }
-                }
+        // Cap the frame interval so a pause cannot trigger a loss by itself.
+        let elapsed = min(currentTime - (previousUpdateTime ?? currentTime), 0.05)
+        previousUpdateTime = currentTime
+        var hasOverflow = false
+        var hasSettledWorld = false
+
+        for ball in balls {
+            guard let node = ball.ballNode, node.name == "ball", let body = node.physicsBody else { continue }
+            let isOverLimit = node.position.y + ball.ballSize / 2 >= max.position.y - 2.5
+            if !isOverLimit {
+                ball.dropped = true
             }
+            guard ball.dropped else { continue }
+
+            if node.position.y >= warning.position.y && body.velocity.dy >= 0 {
+                max.isHidden = false
+            }
+
+            hasOverflow = hasOverflow || isOverLimit
+            guard isOverLimit || (prizeReady && ball.ballName == "world"),
+                  body.isResting || !body.allContactedBodies().isEmpty else {
+                ball.settling = nil
+                continue
+            }
+
+            if let settling = ball.settling, settling.isOverLimit == isOverLimit,
+               hypot(node.position.x - settling.position.x, node.position.y - settling.position.y) <= Self.settlingDistance {
+                ball.settling?.time += elapsed
+            } else {
+                ball.settling = (node.position, 0, isOverLimit)
+            }
+
+            guard let settling = ball.settling, settling.time >= Self.settlingDuration else { continue }
+            if isOverLimit {
+                showLoss()
+                return
+            }
+            hasSettledWorld = true
+        }
+
+        if hasSettledWorld && !hasOverflow {
+            showPrize()
         }
     }
-    
+
     func collisionBetween(cb: Countryball?, object: SKNode?) {
         
         if let ballNode  = cb?.ballNode  {
@@ -533,22 +551,19 @@ class GameScene: GameScreen, SKPhysicsContactDelegate {
         }
 
         newBall.dropped = true
-        if ballNode.position.y + newBall.ballSize / 2 >= max.position.y - 2.5 {
-            showLoss()
-        } else if newName == "world" {
-            let muted = muted
-            let showNames = showNames
-            let playSoundEffects = playSoundEffects
-            run(after: 2.0) { [weak self] in
-                guard let self, self.isActive, let view = self.view else { return }
-                let carousel = PrizeCarouselScene(size: view.bounds.size)
-                carousel.scaleMode = .resizeFill
-                carousel.muted = muted
-                carousel.showNames = showNames
-                carousel.playSoundEffects = playSoundEffects
-                self.leave(for: carousel, transition: .crossFade(withDuration: 0.6))
-            }
+        if newName == "world" {
+            run(after: 2.0) { [weak self] in self?.prizeReady = true }
         }
+    }
+
+    private func showPrize() {
+        guard let view else { return }
+        let carousel = PrizeCarouselScene(size: view.bounds.size)
+        carousel.scaleMode = .resizeFill
+        carousel.muted = muted
+        carousel.showNames = showNames
+        carousel.playSoundEffects = playSoundEffects
+        leave(for: carousel, transition: .crossFade(withDuration: 0.6))
     }
 
     private func showLoss() {

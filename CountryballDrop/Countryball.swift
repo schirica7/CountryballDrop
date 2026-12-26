@@ -16,6 +16,7 @@ let names = ["vatican", "luxembourg", "netherlands", "ireland", "uk",
 class Countryball {
     var ballNode: SKSpriteNode?
     var dropped = false
+    var settling: (position: CGPoint, time: TimeInterval, isOverLimit: Bool)?
     var status = ""
     var ballName = ""
     var ballSize: CGFloat = 0.0
