@@ -9,9 +9,11 @@ import SpriteKit
 
 class WelcomeScene: GameScreen {
 
-    private var isStartingGame = false
+    private static let startGameActionKey = "startGame"
+    private let buttonPress = SKAction.sequence([.scale(to: 0.96, duration: 0.07), .scale(to: 1, duration: 0.13)])
     
-    var playButton = SKSpriteNode()
+    private var playButton = SKShapeNode()
+    private let collectionButton = SKNode()
     var backgroundMusic = SKAudioNode()
     var muteButton = SKSpriteNode()
     var nameButton = SKSpriteNode()
@@ -48,11 +50,25 @@ class WelcomeScene: GameScreen {
         titleButton.position = CGPoint(x: self.size.width * 0.5, y: self.size.height * 0.65)
         addChild(titleButton)
 
-        playButton = SKSpriteNode(imageNamed: "play")
+        let playSize = CGSize(width: 200, height: 60)
+        let playCornerRadius: CGFloat = 16
+        let playBorder = UIColor(red: 145/255, green: 23/255, blue: 36/255, alpha: 1)
+        playButton = SKShapeNode(rectOf: playSize, cornerRadius: playCornerRadius)
         playButton.name = "Play"
-        playButton.size = CGSize(width: 200, height: 60)
+        playButton.fillColor = UIColor(red: 200/255, green: 16/255, blue: 46/255, alpha: 1)
+        playButton.strokeColor = playBorder
+        playButton.lineWidth = 2
         playButton.zPosition = 2
         playButton.position = CGPoint(x: self.size.width * 0.5, y: self.size.height * 0.5)
+
+        let playFont = GameTypography.font(ofSize: 28, weight: .bold)
+        let playLabel = SKLabelNode(fontNamed: playFont.fontName)
+        playLabel.text = "Play!"
+        playLabel.fontSize = playFont.pointSize
+        playLabel.fontColor = .white
+        playLabel.verticalAlignmentMode = .center
+        playLabel.zPosition = 1
+        playButton.addChild(playLabel)
         addChild(playButton)
         
         muteButton = SKSpriteNode(texture: SKTexture(imageNamed: "unMuteMusic"))
@@ -70,18 +86,17 @@ class WelcomeScene: GameScreen {
             nameButton.texture = SKTexture(imageNamed: "noNames")
         }
 
-        let collectionContainer = SKNode()
-        collectionContainer.zPosition = 2
-        collectionContainer.position = CGPoint(x: self.size.width * 0.5, y: self.size.height * 0.22)
+        collectionButton.zPosition = 2
+        collectionButton.position = CGPoint(x: self.size.width * 0.5, y: self.size.height * 0.22)
         let btnW = min(self.size.width * 0.58, 280)
         let btnH: CGFloat = 50
         let collectionFrame = SKShapeNode(rectOf: CGSize(width: btnW, height: btnH), cornerRadius: 14)
-        collectionFrame.strokeColor = .red
+        collectionFrame.strokeColor = UIColor(red: 200/255, green: 16/255, blue: 46/255, alpha: 1)
         collectionFrame.lineWidth = 4
         collectionFrame.fillColor = SKColor.white.withAlphaComponent(0.22)
         // Drawable children participate in `nodes(at:)`; parent SKNode does not.
         collectionFrame.name = "Collection"
-        collectionContainer.addChild(collectionFrame)
+        collectionButton.addChild(collectionFrame)
         let collectionLabel = SKLabelNode(fontNamed: GameTypography.regularName)
         collectionLabel.text = "Collection"
         collectionLabel.fontSize = 22
@@ -90,10 +105,10 @@ class WelcomeScene: GameScreen {
         collectionLabel.horizontalAlignmentMode = .center
         collectionLabel.zPosition = 1
         collectionLabel.name = "Collection"
-        collectionContainer.addChild(collectionLabel)
-        addChild(collectionContainer)
+        collectionButton.addChild(collectionLabel)
+        addChild(collectionButton)
 
-        let c = collectionContainer.position
+        let c = collectionButton.position
         collectionButtonHitFrame = CGRect(x: c.x - btnW / 2, y: c.y - btnH / 2, width: btnW, height: btnH)
 
         
@@ -122,16 +137,14 @@ class WelcomeScene: GameScreen {
     }
     
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard isActive else { return }
+        guard isActive, !collectionButton.hasActions() else { return }
         if let touch = touches.first {
             let location = touch.location(in: self)
             let objects = nodes(at: location)
             
-            if objects.contains(playButton) && !isStartingGame {
-                isStartingGame = true
-                playButton.alpha = 0.5
-                playButton.run(.sequence([.wait(forDuration: 0.15), .fadeAlpha(to: 1, duration: 0)]))
-                run(after: 1.0) { [weak self] in
+            if playButton.frame.contains(location) && action(forKey: Self.startGameActionKey) == nil {
+                playButton.run(buttonPress)
+                let startGame = SKAction.run { [weak self] in
                     guard let self, self.isActive else { return }
                     let scene = SKScene(fileNamed: "GameScene") as! GameScene
                     scene.muted = self.muted
@@ -141,6 +154,7 @@ class WelcomeScene: GameScreen {
                     let transition = SKTransition.crossFade(withDuration: 2)
                     self.leave(for: scene, transition: transition)
                 }
+                run(.sequence([.wait(forDuration: 1), startGame]), withKey: Self.startGameActionKey)
                 return
             }
             
@@ -157,7 +171,12 @@ class WelcomeScene: GameScreen {
             let hitCollectionNode = objects.contains(where: { $0.name == "Collection" })
             let hitCollectionRect = collectionButtonHitFrame.contains(location)
             if hitCollectionNode || hitCollectionRect {
-                (view?.window?.rootViewController as? GameViewController)?.presentCountryballCollection()
+                guard let controller = view?.window?.rootViewController as? GameViewController else { return }
+                removeAction(forKey: Self.startGameActionKey)
+                collectionButton.run(buttonPress) { [weak self, weak controller] in
+                    guard self?.isActive == true else { return }
+                    controller?.presentCountryballCollection()
+                }
                 return
             }
         }
