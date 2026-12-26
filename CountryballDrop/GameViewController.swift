@@ -15,25 +15,25 @@ class GameViewController: UIViewController {
     var isMobileAdsStartCalled = false
     private var collectionMenuSettings: (muted: Bool, showNames: Bool, playSoundEffects: Bool)?
     
-    let banner: GADBannerView = {
-        let banner = GADBannerView()
-        
-        //Test ads
-        //banner.adUnitID = "ca-app-pub-3940256099942544/2934735716"
-        
-        //Real ads
-        banner.adUnitID = "ca-app-pub-6080953864782497/4087148077"
-        //banner.load(GADRequest())
-        return banner
-    }()
+//    let banner: GADBannerView = {
+//        let banner = GADBannerView()
+//        
+//        //Test ads
+//        //banner.adUnitID = "ca-app-pub-3940256099942544/2934735716"
+//        
+//        //Real ads
+//        //banner.adUnitID = "ca-app-pub-6080953864782497/4087148077"
+//        //banner.load(GADRequest())
+//        return banner
+//    }()
     
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        banner.backgroundColor = UIColor(red: 158/255, green: 217/255, blue: 218/255, alpha: 1)
-        banner.rootViewController = self
-        view.addSubview(banner)
-        banner.isHidden = true
+//        banner.backgroundColor = UIColor(red: 158/255, green: 217/255, blue: 218/255, alpha: 1)
+//        banner.rootViewController = self
+//        view.addSubview(banner)
+//        banner.isHidden = true
         
         if let view = self.view as! SKView? {
             // Load the SKScene from 'GameScene.sks'
@@ -67,7 +67,7 @@ class GameViewController: UIViewController {
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        banner.frame = CGRect(x: view.frame.size.width * 0.1, y: view.frame.size.height * 0.9175, width: view.frame.size.width * 0.8, height: view.frame.size.height * 0.055)
+        //banner.frame = CGRect(x: view.frame.size.width * 0.1, y: view.frame.size.height * 0.9175, width: view.frame.size.width * 0.8, height: view.frame.size.height * 0.055)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -91,7 +91,7 @@ class GameViewController: UIViewController {
 
         collectionMenuSettings = (menu.muted, menu.showNames, menu.playSoundEffects)
         menu.leave(for: nil)
-        banner.isHidden = true
+        //banner.isHidden = true
 
         let collection = CountryballCollectionViewController()
         let nav = UINavigationController(rootViewController: collection)

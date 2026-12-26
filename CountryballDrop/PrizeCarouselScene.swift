@@ -44,11 +44,11 @@ class PrizeCarouselScene: GameScreen {
         addChild(slot)
         carouselSprite = slot
 
-        if let vc = view.window?.rootViewController as? GameViewController {
-            vc.banner.backgroundColor = backgroundColor
-            vc.banner.isAutoloadEnabled = true
-            vc.banner.isHidden = true
-        }
+//        if let vc = view.window?.rootViewController as? GameViewController {
+//            vc.banner.backgroundColor = backgroundColor
+//            vc.banner.isAutoloadEnabled = true
+//            vc.banner.isHidden = true
+//        }
 
         if let musicLocation = Bundle.main.url(forResource: "menu sound", withExtension: "mp3") {
             backgroundMusic = SKAudioNode(url: musicLocation)

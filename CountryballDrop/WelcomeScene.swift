@@ -115,8 +115,8 @@ class WelcomeScene: GameScreen {
         
         if let vc = self.view?.window?.rootViewController {
             let gameVC = vc as! GameViewController
-            gameVC.banner.isAutoloadEnabled = true
-            gameVC.banner.isHidden = false
+//            gameVC.banner.isAutoloadEnabled = true
+//            gameVC.banner.isHidden = false
         }
         
     }

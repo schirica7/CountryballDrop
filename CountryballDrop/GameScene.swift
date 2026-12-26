@@ -167,13 +167,13 @@ class GameScene: GameScreen, SKPhysicsContactDelegate {
         }
         run(.repeatForever(.sequence([tick, .wait(forDuration: 1)])))
         
-        if let vc = self.view?.window?.rootViewController {
-            let gameVC = vc as! GameViewController
-            gameVC.banner.backgroundColor = UIColor(red: 255/255, green: 210/255, blue: 79/255, alpha: 1)
-            gameVC.banner.isAutoloadEnabled = true
-            gameVC.banner.isHidden = false
-            
-        }
+//        if let vc = self.view?.window?.rootViewController {
+//            let gameVC = vc as! GameViewController
+//            gameVC.banner.backgroundColor = UIColor(red: 255/255, green: 210/255, blue: 79/255, alpha: 1)
+//            gameVC.banner.isAutoloadEnabled = true
+//            gameVC.banner.isHidden = false
+//            
+//        }
     }
     
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
